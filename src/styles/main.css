@@ -1,17 +1,8 @@
-* {
-  box-sizing: border-box;
-}
+@import "./base/variables.css";
+@import "./base/reset.css";
+@import "./base/globals.css";
 
-html,
-body {
-  margin: 0;
-  padding: 0;
-}
+@import "./layout/canvas.css";
+@import "./layout/header.css";
 
-body {
-  overflow-x: hidden;
-}
-
-canvas {
-  display: block;
-}
+@import "./sections/hero.css";

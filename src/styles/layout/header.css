@@ -1,0 +1,33 @@
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+
+  z-index: 4;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  width: 100%;
+
+  padding: 1.5rem var(--page-padding);
+}
+
+.site-header__brand {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+
+  letter-spacing: -0.04em;
+}
+
+.site-header__manifesto {
+  margin: 0;
+
+  font-size: 0.7rem;
+  font-weight: 600;
+
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}

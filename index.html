@@ -7,8 +7,32 @@
     <title>CROMA — Escucha en color</title>
   </head>
   <body>
-    <canvas class="webgl"></canvas>
+    <header class="site-header">
+      <a class="site-header__brand" href="/"> CROMA </a>
+
+      <p class="site-header__manifesto">Una experiencia sobre la mirada</p>
+    </header>
+
+    <main>
+      <section class="hero">
+        <h1 class="sr-only">No mires. Revela.</h1>
+
+        <p class="hero__word hero__word--back" aria-hidden="true">NO</p>
+
+        <p class="hero__word hero__word--front" aria-hidden="true">MIRES.</p>
+
+        <p class="hero__scroll">Desliza para revelar</p>
+
+        <div class="hero__statement">
+          <p>Una cámara no guarda el mundo. Guarda una forma de mirarlo.</p>
+        </div>
+
+        <p class="hero__reveal" aria-hidden="true">REVELA.</p>
+      </section>
+    </main>
+
+    <canvas class="webgl" aria-hidden="true"></canvas>
+
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>
-  

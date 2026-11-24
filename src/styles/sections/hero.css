@@ -1,0 +1,99 @@
+.hero {
+  position: relative;
+
+  min-height: 100svh;
+
+  overflow: hidden;
+
+  background: var(--color-paper);
+}
+
+.hero__word {
+  position: absolute;
+
+  margin: 0;
+
+  font-family: var(--font-display);
+  font-size: clamp(7rem, 19vw, 18rem);
+  font-weight: 700;
+
+  line-height: 0.75;
+
+  letter-spacing: -0.085em;
+  text-transform: uppercase;
+}
+
+.hero__word--back {
+  top: 20%;
+  left: 5vw;
+
+  z-index: 1;
+}
+
+.hero__word--front {
+  right: var(--page-padding);
+  bottom: 16%;
+
+  z-index: 3;
+}
+
+.hero__statement {
+  position: absolute;
+  bottom: 2rem;
+  left: var(--page-padding);
+
+  z-index: 3;
+
+  width: min(20rem, 40vw);
+}
+
+.hero__statement p {
+  margin: 0;
+
+  font-size: clamp(0.75rem, 0.9vw, 0.9rem);
+
+  line-height: 1.4;
+}
+
+.hero__scroll {
+  position: absolute;
+  right: var(--page-padding);
+  bottom: 2rem;
+
+  z-index: 3;
+
+  margin: 0;
+
+  color: var(--color-muted);
+
+  font-size: 0.65rem;
+  font-weight: 600;
+
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.hero__reveal {
+  position: absolute;
+  inset: 0;
+
+  z-index: 3;
+
+  display: grid;
+  place-items: center;
+
+  margin: 0;
+
+  opacity: 0;
+
+  font-family: var(--font-display);
+  font-size: clamp(6rem, 16vw, 15rem);
+  font-weight: 700;
+
+  line-height: 0.8;
+
+  letter-spacing: -0.085em;
+  text-transform: uppercase;
+
+  pointer-events: none;
+}

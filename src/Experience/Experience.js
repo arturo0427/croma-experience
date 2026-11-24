@@ -1,10 +1,13 @@
 import * as THREE from "three";
-
 import Camera from "./Camera.js";
 import Renderer from "./Renderer.js";
-
 import Sizes from "./Utils/Sizes.js";
 import Time from "./Utils/Time.js";
+import Resources from "./Utils/Resources.js";
+import World from "./World/World.js";
+import sources from "./sources.js";
+import Debug from "./Utils/Debug.js";
+import HeroMotion from "../motion/HeroMotion.js";
 
 export default class Experience {
   constructor({ canvas }) {
@@ -13,15 +16,15 @@ export default class Experience {
     // Utils
     this.sizes = new Sizes();
     this.time = new Time();
+    this.debug = new Debug();
 
     // Three.js
     this.scene = new THREE.Scene();
 
-    this.scene.background = new THREE.Color("#f3ebdd");
-
     this.camera = new Camera({
       sizes: this.sizes,
       scene: this.scene,
+      debug: this.debug,
     });
 
     this.renderer = new Renderer({
@@ -29,12 +32,21 @@ export default class Experience {
       sizes: this.sizes,
       scene: this.scene,
       camera: this.camera,
+      debug: this.debug,
     });
 
-    const geometry = new THREE.BoxGeometry(1, 1, 1);
-    const material = new THREE.MeshNormalMaterial();
-    const mesh = new THREE.Mesh(geometry, material);
-    this.scene.add(mesh);
+    this.resources = new Resources(sources);
+
+    this.world = new World({
+      scene: this.scene,
+      resources: this.resources,
+      renderer: this.renderer,
+      debug: this.debug,
+    });
+
+    this.handleWorldReady = this.handleWorldReady.bind(this);
+
+    this.world.on("ready", this.handleWorldReady);
 
     // Events
     this.handleResize = this.handleResize.bind(this);
@@ -53,7 +65,16 @@ export default class Experience {
 
   handleUpdate() {
     this.camera.update();
+    this.world.update();
     this.renderer.update();
+  }
+
+  handleWorldReady() {
+    this.heroMotion = new HeroMotion({
+      product: this.world.product,
+      camera: this.camera,
+      debug: this.debug,
+    });
   }
 
   destroy() {
@@ -61,8 +82,16 @@ export default class Experience {
 
     this.time.off("tick", this.handleUpdate);
 
+    this.world.off("ready", this.handleWorldReady);
+
+    this.heroMotion?.destroy();
+
+    this.world.destroy();
+    this.resources.destroy();
+
     this.camera.destroy();
     this.renderer.destroy();
+    this.debug.destroy();
 
     this.sizes.destroy();
     this.time.destroy();

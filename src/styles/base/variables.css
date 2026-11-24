@@ -1,0 +1,22 @@
+:root {
+  /* Colors */
+
+  --color-paper: #f1eee7;
+  --color-ink: #151515;
+  --color-muted: #77736c;
+
+  --color-cobalt: #3155ff;
+  --color-vermillion: #ff5638;
+  --color-acid: #d8f547;
+  --color-violet: #ad8cff;
+
+  /* Typography */
+
+  --font-display: "Bricolage Grotesque Variable", sans-serif;
+
+  --font-body: "Manrope Variable", sans-serif;
+
+  /* Layout */
+
+  --page-padding: clamp(1.25rem, 2vw, 2.5rem);
+}
