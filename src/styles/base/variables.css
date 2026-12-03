@@ -1,14 +1,15 @@
 :root {
-  /* Colors */
+  /* Colors - Base */
 
   --color-paper: #f1eee7;
   --color-ink: #151515;
   --color-muted: #77736c;
 
-  --color-cobalt: #3155ff;
-  --color-vermillion: #ff5638;
-  --color-acid: #d8f547;
-  --color-violet: #ad8cff;
+  /* Colors - Experience */
+
+  --color-focus: #21665b;
+  --color-capture: #a94332;
+  --color-reveal: #e8bf59;
 
   /* Typography */
 

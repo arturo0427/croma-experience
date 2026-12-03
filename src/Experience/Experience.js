@@ -7,7 +7,9 @@ import Resources from "./Utils/Resources.js";
 import World from "./World/World.js";
 import sources from "./sources.js";
 import Debug from "./Utils/Debug.js";
-import HeroMotion from "../motion/HeroMotion.js";
+import ExperienceMotion from "../motion/ExperienceMotion.js";
+import LoadingScreen from "../ui/LoadingScreen.js";
+import { ScrollTrigger } from "../motion/gsap.js";
 
 export default class Experience {
   constructor({ canvas }) {
@@ -56,6 +58,22 @@ export default class Experience {
     this.sizes.on("resize", this.handleResize);
 
     this.time.on("tick", this.handleUpdate);
+
+    this.loadingScreen = new LoadingScreen();
+
+    this.loadingPreparation = this.loadingScreen.prepare().catch((error) => {
+      console.error("Resource preparation failed:", error);
+
+      this.loadingScreen.showError();
+
+      return false;
+    });
+
+    this.handleResourcesError = this.handleResourcesError.bind(this);
+
+    this.resources.on("error", this.handleResourcesError);
+
+    this.resources.startLoading();
   }
 
   handleResize() {
@@ -66,15 +84,46 @@ export default class Experience {
   handleUpdate() {
     this.camera.update();
     this.world.update();
+
+    this.motion?.update();
+
     this.renderer.update();
   }
 
-  handleWorldReady() {
-    this.heroMotion = new HeroMotion({
-      product: this.world.product,
-      camera: this.camera,
-      debug: this.debug,
-    });
+  async handleWorldReady() {
+    try {
+      if (this.loadingScreen.state !== "loading") return;
+
+      this.loadingScreen.markReady("model");
+
+      const prepared = await this.loadingPreparation;
+
+      if (!prepared) return;
+
+      if (this.loadingScreen.state !== "loading") return;
+
+      this.motion = new ExperienceMotion({
+        product: this.world.product,
+        camera: this.camera,
+        debug: this.debug,
+      });
+
+      this.renderer.update();
+
+      this.loadingScreen.markReady("scene");
+
+      this.loadingScreen.complete(() => {
+        ScrollTrigger.refresh();
+      });
+    } catch (error) {
+      console.error("Experience initialization failed:", error);
+
+      this.loadingScreen.showError();
+    }
+  }
+
+  handleResourcesError() {
+    this.loadingScreen.showError();
   }
 
   destroy() {
@@ -84,7 +133,11 @@ export default class Experience {
 
     this.world.off("ready", this.handleWorldReady);
 
-    this.heroMotion?.destroy();
+    this.resources.off("error", this.handleResourcesError);
+
+    this.loadingScreen?.destroy();
+
+    this.motion?.destroy();
 
     this.world.destroy();
     this.resources.destroy();

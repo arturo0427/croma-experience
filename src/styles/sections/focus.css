@@ -1,0 +1,52 @@
+.focus {
+  position: absolute;
+  inset: 0;
+
+  z-index: 3;
+
+  color: var(--color-paper);
+
+  opacity: 0;
+  visibility: hidden;
+
+  pointer-events: none;
+}
+
+.focus__heading {
+  position: absolute;
+  top: 15%;
+  left: 4vw;
+}
+
+.focus__title {
+  margin: 0;
+
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 12vw, 12rem);
+  font-weight: 700;
+
+  line-height: 0.8;
+  letter-spacing: -0.065em;
+  text-transform: uppercase;
+}
+
+.focus__subtitle {
+  margin: 1.5rem 0 0;
+
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 3vw, 3.5rem);
+  font-weight: 600;
+
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.focus__description {
+  position: absolute;
+  bottom: 2rem;
+  left: var(--page-padding);
+
+  margin: 0;
+
+  font-size: 1rem;
+}

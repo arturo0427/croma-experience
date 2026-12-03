@@ -1,0 +1,140 @@
+html.is-loading {
+  overflow: hidden;
+}
+
+.loading-screen {
+  --loading-opening: 0%;
+  --loading-progress: 0;
+
+  mask-image: radial-gradient(
+    circle farthest-corner at center,
+    transparent var(--loading-opening),
+    #000 var(--loading-opening)
+  );
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+
+  display: none;
+  place-items: center;
+
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+
+.is-loading .loading-screen {
+  display: grid;
+}
+
+.loading-screen__brand {
+  position: absolute;
+  top: var(--page-padding);
+  left: var(--page-padding);
+
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.loading-screen__content {
+  position: relative;
+
+  display: grid;
+  place-items: center;
+}
+
+.loading-screen__aperture {
+  display: block;
+
+  width: clamp(10rem, 18vw, 15rem);
+  aspect-ratio: 1;
+}
+
+.loading-screen__status {
+  position: absolute;
+  top: calc(100% + 2rem);
+  left: 50%;
+
+  width: max-content;
+  max-width: 85vw;
+
+  transform: translateX(-50%);
+  margin: 0;
+
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.loading-screen__footer {
+  position: absolute;
+  bottom: var(--page-padding);
+  left: var(--page-padding);
+
+  margin: 0;
+
+  color: var(--color-paper);
+  opacity: 0.65;
+
+  font-size: 0.75rem;
+  text-transform: uppercase;
+}
+
+.loading-screen__ring {
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 0.5;
+}
+
+.loading-screen__blades {
+  fill: url(#aperture-gradient);
+  stroke: var(--color-ink);
+  stroke-width: 1.4;
+  stroke-linejoin: round;
+}
+
+.loading-screen__ticks {
+  fill: none;
+  stroke: var(--color-muted);
+  stroke-width: 3;
+  stroke-dasharray: 0.28 0.72;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-screen__blades {
+    animation: none;
+  }
+}
+
+.loading-screen__progress-ring {
+  fill: none;
+  stroke: var(--color-reveal);
+  stroke-width: 1.5;
+
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: calc(100 - var(--loading-progress));
+
+  transition: stroke-dashoffset 0.4s ease;
+}
+
+.loading-screen__percentage {
+  position: absolute;
+  bottom: var(--page-padding);
+  right: var(--page-padding);
+
+  margin: 0;
+
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 6vw, 6rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-screen__progress-ring {
+    transition: none;
+  }
+}

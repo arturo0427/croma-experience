@@ -2,7 +2,11 @@
 @import "./base/reset.css";
 @import "./base/globals.css";
 
+@import "./layout/stage.css";
 @import "./layout/canvas.css";
 @import "./layout/header.css";
+@import "./layout/loading.css";
 
 @import "./sections/hero.css";
+@import "./sections/focus.css";
+@import "./sections/discovery.css";

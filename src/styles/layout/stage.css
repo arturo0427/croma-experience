@@ -1,0 +1,48 @@
+.experience-stage {
+  --iris-x: 65%;
+  --iris-y: 42%;
+  --lens-radius: 0px;
+
+  position: relative;
+  min-height: 100svh;
+
+  isolation: isolate;
+  overflow: hidden;
+
+  background: var(--color-paper);
+}
+
+.experience-stage__color {
+  --iris-radius: 0%;
+
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+
+  background: var(--color-focus);
+
+  clip-path: circle(var(--iris-radius) at var(--iris-x) var(--iris-y));
+
+  pointer-events: none;
+}
+
+/* .experience-stage::after {
+  content: "";
+
+  position: absolute;
+  top: var(--iris-y);
+  left: var(--iris-x);
+
+  z-index: 5;
+
+  width: calc(var(--lens-radius) * 2);
+  height: calc(var(--lens-radius) * 2);
+
+  box-sizing: border-box;
+  border: 2px solid red;
+  border-radius: 50%;
+
+  transform: translate(-50%, -50%);
+
+  pointer-events: none;
+} */

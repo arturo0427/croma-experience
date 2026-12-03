@@ -21,6 +21,8 @@ export default class Product {
 
     this.normalizeModel();
 
+    this.setLensAnchor();
+
     this.setMaterials();
 
     this.group.position.set(-0.2, 0.36, 0);
@@ -114,6 +116,25 @@ export default class Product {
     this.materials.main?.color.set(variant.main);
 
     this.materials.soft?.color.set(variant.soft);
+  }
+
+  setLensAnchor() {
+    const lens = this.model.getObjectByName("camera_body_lens_0");
+
+    if (!lens?.geometry) {
+      console.warn("Lens mesh not found");
+      return;
+    }
+
+    lens.geometry.computeBoundingBox();
+
+    this.lensAnchor = new THREE.Object3D();
+
+    lens.geometry.boundingBox.getCenter(this.lensAnchor.position);
+
+    lens.add(this.lensAnchor);
+
+    this.lensRadius = 0.19;
   }
 
   setDebug() {

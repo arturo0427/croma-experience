@@ -1,119 +1,102 @@
-import { gsap, ScrollTrigger } from "./gsap.js";
-
 export default class HeroMotion {
-  constructor({ product, camera, debug }) {
+  constructor({ timeline, stage, product, camera }) {
+    this.timeline = timeline;
+    this.stage = stage;
     this.product = product;
     this.camera = camera;
-    this.debug = debug;
 
     this.setElements();
     this.setTimeline();
   }
 
   setElements() {
-    this.hero = document.querySelector(".hero");
-    this.wordBack = document.querySelector(".hero__word--back");
-    this.wordFront = document.querySelector(".hero__word--front");
-    this.statement = document.querySelector(".hero__statement");
-    this.scrollIndicator = document.querySelector(".hero__scroll");
-    this.reveal = document.querySelector(".hero__reveal");
+    this.wordBack = this.stage.querySelector(".hero__word--back");
+    this.wordFront = this.stage.querySelector(".hero__word--front");
+    this.statement = this.stage.querySelector(".hero__statement");
+    this.scrollIndicator = this.stage.querySelector(".hero__scroll");
+    this.reveal = this.stage.querySelector(".hero__reveal");
   }
 
   setTimeline() {
-    this.timeline = gsap.timeline({
-      defaults: {
-        ease: "none",
-      },
-
-      scrollTrigger: {
-        trigger: this.hero,
-        start: "top top",
-        end: () => `+=${window.innerHeight * 1.6}`,
-        scrub: 0.8,
-        pin: true,
-        anticipatePin: 1,
-        invalidateOnRefresh: true,
-        markers: this.debug.active,
-      },
-    });
-
-    this.timeline.addLabel("heroStart", 0);
     this.timeline
       .to(
         this.wordBack,
         {
           xPercent: -70,
-          opacity: 0,
+          autoAlpha: 0,
+          duration: 0.6,
         },
-        "heroStart",
+        0,
       )
       .to(
         this.wordFront,
         {
           xPercent: 55,
-          opacity: 0,
+          autoAlpha: 0,
+          duration: 0.6,
         },
-        "heroStart",
+        0,
       )
       .to(
         [this.statement, this.scrollIndicator],
         {
-          opacity: 0,
+          autoAlpha: 0,
           y: 20,
+          duration: 0.4,
         },
-        "heroStart",
+        0,
       )
       .to(
         this.product.group.position,
         {
           x: 0.1,
-          y: 0.05,
+          y: 0.25,
+          duration: 1,
         },
-        "heroStart",
+        0,
       )
       .to(
         this.product.group.rotation,
         {
-          x: 0.3,
-          y: -0.15,
+          x: 0,
+          y: 0.65,
           z: 0,
+          duration: 1,
         },
-        "heroStart",
+        0,
       )
       .to(
         this.product.group.scale,
         {
-          x: 1.4,
-          y: 1.4,
-          z: 1.4,
+          x: 1.3,
+          y: 1.3,
+          z: 1.3,
+          duration: 1,
         },
-        "heroStart",
+        0,
       )
       .to(
         this.camera.instance.position,
         {
+          y: 0.3,
           z: 4.6,
+          duration: 1,
         },
-        "heroStart",
+        0,
       )
       .fromTo(
         this.reveal,
         {
-          opacity: 0,
-          yPercent: 25,
+          autoAlpha: 0,
+          yPercent: 40,
         },
         {
-          opacity: 1,
+          autoAlpha: 1,
           yPercent: 0,
+          duration: 0.5,
+          ease: "power2.out",
         },
-        0.55,
+        0.6,
       );
-
-    ScrollTrigger.refresh();
-  }
-
-  destroy() {
-    this.timeline?.scrollTrigger?.kill();
-    this.timeline?.kill();
   }
 }

@@ -15,7 +15,6 @@ export default class Resources extends EventEmitter {
     this.completed = 0;
 
     this.setLoaders();
-    this.startLoading();
   }
 
   setLoaders() {
