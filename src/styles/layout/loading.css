@@ -113,8 +113,6 @@ html.is-loading {
 
   stroke-dasharray: 100 100;
   stroke-dashoffset: calc(100 - var(--loading-progress));
-
-  transition: stroke-dashoffset 0.4s ease;
 }
 
 .loading-screen__percentage {
@@ -137,4 +135,52 @@ html.is-loading {
   .loading-screen__progress-ring {
     transition: none;
   }
+}
+
+.loading-screen__retry {
+  padding: 0.85rem 1.5rem;
+
+  border: 0;
+  border-radius: 100px;
+
+  background: var(--color-paper);
+  color: var(--color-ink);
+
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+
+  cursor: pointer;
+
+  transition: background-color 0.25s ease;
+}
+
+.loading-screen__retry:hover {
+  background: var(--color-reveal);
+}
+
+.loading-screen.is-error .loading-screen__content {
+  gap: 1.5rem;
+}
+
+.loading-screen.is-error .loading-screen__status {
+  position: static;
+
+  width: min(85vw, 28rem);
+
+  transform: none;
+
+  font-size: 0.9rem;
+  line-height: 1.6;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.loading-screen.is-error .loading-screen__blades {
+  fill: var(--color-capture);
+}
+
+.loading-screen.is-error .loading-screen__percentage,
+.loading-screen.is-error .loading-screen__progress-ring {
+  visibility: hidden;
 }

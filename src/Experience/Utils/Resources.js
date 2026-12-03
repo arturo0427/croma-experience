@@ -1,6 +1,6 @@
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-
+import * as THREE from "three";
 import EventEmitter from "./EventEmitter.js";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 
 export default class Resources extends EventEmitter {
   constructor(sources) {
@@ -14,13 +14,25 @@ export default class Resources extends EventEmitter {
     this.toLoad = this.sources.length;
     this.completed = 0;
 
+    this.setLoadingManager();
+
     this.setLoaders();
   }
 
-  setLoaders() {
-    this.loaders = {
-      gltfLoader: new GLTFLoader(),
+  setLoadingManager() {
+    this.manager = new THREE.LoadingManager();
+
+    this.manager.onProgress = (url, loaded, total) => {
+      const progress = Math.min(loaded / total, 0.99);
+
+      this.trigger("progress", progress);
     };
+  }
+
+  setLoaders() {
+    this.loaders = {};
+
+    this.loaders.gltfLoader = new GLTFLoader(this.manager);
   }
 
   startLoading() {

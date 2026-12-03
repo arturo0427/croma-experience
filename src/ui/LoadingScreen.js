@@ -9,9 +9,29 @@ export default class LoadingScreen {
     this.footer = this.element.querySelector(".loading-screen__footer");
     this.blade = this.element.querySelector("#aperture-blade");
     this.percentage = this.element.querySelector(".loading-screen__percentage");
+    this.retryButton = this.element.querySelector(".loading-screen__retry");
 
-    this.totalSteps = 4;
-    this.completedSteps = new Set();
+    this.handleRetry = this.handleRetry.bind(this);
+
+    this.retryButton.addEventListener("click", this.handleRetry);
+
+    this.weights = {
+      fonts: 10,
+      image: 10,
+      model: 70,
+      scene: 10,
+    };
+
+    this.steps = {
+      fonts: 0,
+      image: 0,
+      model: 0,
+      scene: 0,
+    };
+
+    this.displayProgress = {
+      value: 0,
+    };
 
     this.reducedMotion = window.matchMedia(
       "(prefers-reduced-motion: reduce)",
@@ -24,6 +44,10 @@ export default class LoadingScreen {
 
     this.main.inert = true;
     this.header.inert = true;
+
+    this.loadingTimeout = window.setTimeout(() => {
+      this.showError();
+    }, 60000);
 
     this.setLoadingAnimation();
   }
@@ -58,12 +82,14 @@ export default class LoadingScreen {
     });
   }
 
-  complete(onComplete) {
+  complete(onComplete, addHeroIntro) {
     if (this.state !== "loading") return;
 
     this.state = "revealing";
 
     this.apertureIdle?.kill();
+
+    this.progressTween?.kill();
 
     const finish = () => {
       this.state = "ready";
@@ -73,7 +99,12 @@ export default class LoadingScreen {
       onComplete?.();
     };
 
+    window.clearTimeout(this.loadingTimeout);
+
     if (this.reducedMotion) {
+      this.displayProgress.value = 100;
+      this.renderProgress();
+
       finish();
       return;
     }
@@ -122,6 +153,21 @@ export default class LoadingScreen {
         },
         0.5,
       );
+
+    addHeroIntro?.(this.intro);
+
+    this.intro.shiftChildren(0.35);
+
+    this.intro.to(
+      this.displayProgress,
+      {
+        value: 100,
+        duration: 0.35,
+        ease: "power1.out",
+        onUpdate: () => this.renderProgress(),
+      },
+      0,
+    );
   }
 
   showError() {
@@ -129,19 +175,61 @@ export default class LoadingScreen {
 
     this.state = "error";
 
-    this.apertureIdle?.kill();
+    window.clearTimeout(this.loadingTimeout);
 
-    this.status.textContent = "No se pudo preparar CROMA. Recarga la página.";
+    this.apertureIdle?.kill();
+    this.progressTween?.kill();
+
+    this.element.classList.add("is-error");
+
+    this.status.textContent =
+      "Algo quedó fuera de foco. No pudimos preparar la experiencia.";
+
+    this.retryButton.hidden = false;
+    this.retryButton.focus();
   }
 
   markReady(step) {
+    this.setStepProgress(step, 1);
+  }
+
+  handleRetry() {
+    window.location.reload();
+  }
+
+  setStepProgress(step, value) {
     if (this.state !== "loading") return;
 
-    this.completedSteps.add(step);
+    if (!Object.hasOwn(this.steps, step)) return;
 
-    const progress = Math.round(
-      (this.completedSteps.size / this.totalSteps) * 100,
-    );
+    const nextValue = Math.max(this.steps[step], Math.min(value, 1));
+
+    if (nextValue === this.steps[step]) return;
+
+    this.steps[step] = nextValue;
+
+    const progress = Object.keys(this.weights).reduce((total, key) => {
+      return total + this.weights[key] * this.steps[key];
+    }, 0);
+
+    this.progressTween?.kill();
+
+    if (this.reducedMotion) {
+      this.displayProgress.value = progress;
+      this.renderProgress();
+      return;
+    }
+
+    this.progressTween = gsap.to(this.displayProgress, {
+      value: progress,
+      duration: 0.4,
+      ease: "power1.out",
+      onUpdate: () => this.renderProgress(),
+    });
+  }
+
+  renderProgress() {
+    const progress = Math.floor(this.displayProgress.value);
 
     this.element.style.setProperty("--loading-progress", progress);
 
@@ -158,8 +246,12 @@ export default class LoadingScreen {
   destroy() {
     this.state = "destroyed";
 
+    window.clearTimeout(this.loadingTimeout);
     this.apertureIdle?.kill();
+    this.progressTween?.kill();
     this.intro?.revert();
+
+    this.retryButton.removeEventListener("click", this.handleRetry);
 
     this.unlock();
   }

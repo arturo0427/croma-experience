@@ -10,6 +10,7 @@ import Debug from "./Utils/Debug.js";
 import ExperienceMotion from "../motion/ExperienceMotion.js";
 import LoadingScreen from "../ui/LoadingScreen.js";
 import { ScrollTrigger } from "../motion/gsap.js";
+import IntroMotion from "../motion/IntroMotion.js";
 
 export default class Experience {
   constructor({ canvas }) {
@@ -71,9 +72,17 @@ export default class Experience {
 
     this.handleResourcesError = this.handleResourcesError.bind(this);
 
+    this.handleResourcesProgress = this.handleResourcesProgress.bind(this);
+
+    this.resources.on("progress", this.handleResourcesProgress);
+
     this.resources.on("error", this.handleResourcesError);
 
     this.resources.startLoading();
+  }
+
+  handleResourcesProgress(progress) {
+    this.loadingScreen.setStepProgress("model", progress);
   }
 
   handleResize() {
@@ -112,9 +121,16 @@ export default class Experience {
 
       this.loadingScreen.markReady("scene");
 
-      this.loadingScreen.complete(() => {
-        ScrollTrigger.refresh();
-      });
+      const introMotion = new IntroMotion();
+
+      this.loadingScreen.complete(
+        () => {
+          ScrollTrigger.refresh();
+        },
+        (timeline) => {
+          introMotion.addToTimeline(timeline);
+        },
+      );
     } catch (error) {
       console.error("Experience initialization failed:", error);
 
@@ -134,6 +150,8 @@ export default class Experience {
     this.world.off("ready", this.handleWorldReady);
 
     this.resources.off("error", this.handleResourcesError);
+    
+    this.resources.off("progress", this.handleResourcesProgress);
 
     this.loadingScreen?.destroy();
 
