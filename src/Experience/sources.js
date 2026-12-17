@@ -2,6 +2,6 @@ export default [
   {
     name: "cameraModel",
     type: "gltfModel",
-    path: "/models/camera/scene.gltf",
+    path: "/models/camera/camera-1k.glb",
   },
 ];

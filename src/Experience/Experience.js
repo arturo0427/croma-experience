@@ -11,6 +11,7 @@ import ExperienceMotion from "../motion/ExperienceMotion.js";
 import LoadingScreen from "../ui/LoadingScreen.js";
 import { ScrollTrigger } from "../motion/gsap.js";
 import IntroMotion from "../motion/IntroMotion.js";
+import PerformanceMonitor from "./Utils/PerformanceMonitor.js";
 
 export default class Experience {
   constructor({ canvas }) {
@@ -37,6 +38,10 @@ export default class Experience {
       camera: this.camera,
       debug: this.debug,
     });
+
+    if (this.debug.active) {
+      this.performanceMonitor = new PerformanceMonitor(this.renderer.instance);
+    }
 
     this.resources = new Resources(sources);
 
@@ -97,6 +102,7 @@ export default class Experience {
     this.motion?.update();
 
     this.renderer.update();
+    this.performanceMonitor?.update();
   }
 
   async handleWorldReady() {
@@ -150,7 +156,7 @@ export default class Experience {
     this.world.off("ready", this.handleWorldReady);
 
     this.resources.off("error", this.handleResourcesError);
-    
+
     this.resources.off("progress", this.handleResourcesProgress);
 
     this.loadingScreen?.destroy();
@@ -159,6 +165,7 @@ export default class Experience {
 
     this.world.destroy();
     this.resources.destroy();
+    this.performanceMonitor?.destroy();
 
     this.camera.destroy();
     this.renderer.destroy();

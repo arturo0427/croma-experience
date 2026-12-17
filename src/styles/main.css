@@ -6,7 +6,11 @@
 @import "./layout/canvas.css";
 @import "./layout/header.css";
 @import "./layout/loading.css";
+@import "./layout/performance-monitor.css";
 
 @import "./sections/hero.css";
 @import "./sections/focus.css";
 @import "./sections/discovery.css";
+@import "./sections/viewfinder.css";
+@import "./sections/capture.css";
+@import "./sections/closing.css";

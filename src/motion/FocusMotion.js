@@ -1,5 +1,6 @@
 import * as THREE from "three";
 import { projectToScreen } from "../Experience/Utils/projectToScreen.js";
+import { getPortraitFactor } from "../Experience/Utils/getPortraitFactor.js";
 
 export default class FocusMotion {
   constructor({ timeline, stage, product, camera }) {
@@ -49,8 +50,12 @@ export default class FocusMotion {
       .to(
         this.product.group.position,
         {
-          x: 0.35,
-          y: 0.15,
+          x: () => 0.35 - 0.5 * getPortraitFactor(this.stage),
+
+          y: () => 0.15 - 0.3 * getPortraitFactor(this.stage),
+
+          z: () => -0.8 * getPortraitFactor(this.stage),
+
           duration: 1.2,
         },
         "focusStart",

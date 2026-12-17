@@ -11,6 +11,7 @@ export default class DiscoveryMotion {
 
     this.setElements();
     this.setTimeline();
+    this.setViewfinderTimeline();
   }
 
   setElements() {
@@ -18,6 +19,8 @@ export default class DiscoveryMotion {
     this.discovery = this.stage.querySelector(".discovery");
     this.image = this.stage.querySelector(".discovery__image");
     this.title = this.stage.querySelector(".discovery__title");
+    this.content = this.stage.querySelector(".discovery__content");
+    this.viewfinder = this.stage.querySelector(".viewfinder");
   }
 
   setTimeline() {
@@ -111,6 +114,35 @@ export default class DiscoveryMotion {
         },
         "discoveryStart+=2.75",
       );
+  }
+
+  setViewfinderTimeline() {
+    this.timeline.addLabel("viewfinderStart", "+=0.35");
+
+    this.timeline
+      .to(
+        this.content,
+        {
+          autoAlpha: 0,
+          duration: 0.6,
+          ease: "power2.inOut",
+        },
+        "viewfinderStart",
+      )
+      .to(
+        this.viewfinder,
+        {
+          autoAlpha: 1,
+          duration: 0.8,
+          ease: "power2.inOut",
+        },
+        "viewfinderStart+=0.25",
+      )
+      .addLabel("viewfinderInteractive", "<25%");
+
+    this.timeline.addLabel("viewfinderReady");
+
+    this.timeline.to({}, { duration: 1.8 });
   }
 
   getLensPosition() {

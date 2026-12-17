@@ -10,7 +10,7 @@
 
     <title>CROMA — Escucha en color</title>
   </head>
-  <body>
+  <body id="inicio">
     <div class="loading-screen">
       <span class="loading-screen__brand">CROMA</span>
 
@@ -122,11 +122,192 @@
               forma de mirar.
             </h2>
           </div>
+
+          <div class="viewfinder" inert>
+            <div
+              class="viewfinder__frame"
+              role="group"
+              tabindex="0"
+              aria-label="Encuadre fotográfico"
+              aria-describedby="viewfinder-instructions"
+            >
+              <div class="viewfinder__grid" aria-hidden="true"></div>
+
+              <div class="viewfinder__crosshair" aria-hidden="true"></div>
+
+              <span class="viewfinder__corner viewfinder__corner--tl"></span>
+              <span class="viewfinder__corner viewfinder__corner--tr"></span>
+              <span class="viewfinder__corner viewfinder__corner--bl"></span>
+              <span class="viewfinder__corner viewfinder__corner--br"></span>
+            </div>
+
+            <div class="viewfinder__information">
+              <span class="viewfinder__index">01 / Encuadre</span>
+
+              <h2 class="viewfinder__title">Encuentra tu mirada.</h2>
+
+              <p id="viewfinder-instructions">
+                Arrastra el encuadre o utiliza las flechas del teclado.
+              </p>
+            </div>
+
+            <div class="viewfinder__controls">
+              <div
+                class="viewfinder__formats"
+                role="group"
+                aria-label="Formato fotográfico"
+              >
+                <button type="button" data-ratio="3:2" aria-pressed="true">
+                  3:2
+                </button>
+
+                <button type="button" data-ratio="1:1" aria-pressed="false">
+                  1:1
+                </button>
+
+                <button type="button" data-ratio="4:5" aria-pressed="false">
+                  4:5
+                </button>
+              </div>
+
+              <div class="viewfinder__zoom">
+                <label for="viewfinder-zoom"> Acercamiento </label>
+
+                <output for="viewfinder-zoom">1.0x</output>
+
+                <input
+                  id="viewfinder-zoom"
+                  type="range"
+                  min="1"
+                  max="2.5"
+                  step="0.1"
+                  value="1"
+                />
+              </div>
+
+              <button class="viewfinder__capture" type="button">
+                <span class="viewfinder__shutter" aria-hidden="true"></span>
+
+                Capturar
+              </button>
+
+              <p class="viewfinder__status" role="status"></p>
+            </div>
+
+            <div class="viewfinder__result" hidden inert>
+              <span class="viewfinder__result-index"> 02 / La captura </span>
+
+              <figure class="viewfinder__print">
+                <canvas
+                  class="viewfinder__preview"
+                  role="img"
+                  aria-label="Fotografía capturada"
+                ></canvas>
+
+                <figcaption class="viewfinder__print-caption">
+                  <span>CROMA</span>
+                  <span>Estudio de la mirada</span>
+                </figcaption>
+              </figure>
+
+              <h2 class="viewfinder__result-title">Así lo ves tú.</h2>
+
+              <div
+                class="viewfinder__treatments"
+                role="group"
+                aria-label="Tratamiento fotográfico"
+              >
+                <button
+                  type="button"
+                  data-treatment="original"
+                  aria-pressed="true"
+                >
+                  Original
+                </button>
+
+                <button
+                  type="button"
+                  data-treatment="light"
+                  aria-pressed="false"
+                >
+                  Luz
+                </button>
+
+                <button
+                  type="button"
+                  data-treatment="shadow"
+                  aria-pressed="false"
+                >
+                  Sombra
+                </button>
+
+                <button
+                  type="button"
+                  data-treatment="matter"
+                  aria-pressed="false"
+                >
+                  Materia
+                </button>
+              </div>
+
+              <button class="viewfinder__export" type="button">
+                Guardar fotografía
+              </button>
+
+              <p class="viewfinder__export-status" role="status"></p>
+
+              <button class="viewfinder__retake" type="button">
+                Volver a encuadrar
+              </button>
+            </div>
+
+            <div class="viewfinder__curtain" aria-hidden="true">
+              <div class="viewfinder__curtain-top"></div>
+              <div class="viewfinder__curtain-bottom"></div>
+            </div>
+          </div>
         </section>
 
         <canvas class="webgl" aria-hidden="true"></canvas>
       </main>
     </div>
+
+    <footer class="closing">
+      <div class="closing__composition">
+        <div class="closing__content">
+          <h2 class="closing__title">
+            <span class="closing__line">
+              <span class="closing__line-text">La mirada</span>
+            </span>
+
+            <span class="closing__line">
+              <span class="closing__line-text">es tuya.</span>
+            </span>
+          </h2>
+
+          <p class="closing__description">
+            Una misma escena puede contener tantas historias como personas la
+            miren.
+          </p>
+        </div>
+
+        <figure class="closing__photograph">
+          <img
+            src="/images/discovery.webp"
+            alt="Escena urbana bajo la luz del sol"
+            loading="lazy"
+            decoding="async"
+          />
+        </figure>
+      </div>
+
+      <div class="closing__footer">
+        <a class="closing__restart" href="#inicio">
+          Volver al inicio
+          <span aria-hidden="true">↑</span>
+        </a>
+      </div>
+    </footer>
 
     <script type="module" src="/src/main.js"></script>
   </body>

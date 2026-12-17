@@ -73,19 +73,7 @@ export default class Product {
           materials.add(material.name || material.type);
         }
       });
-
-      console.log({
-        mesh: child.name,
-        material: child.material?.name,
-        type: child.type,
-      });
     });
-
-    console.log("Model size:", size);
-    console.log("Model center:", center);
-    console.log("Meshes:", meshCount);
-    console.log("Triangles:", Math.round(triangleCount));
-    console.log("Materials:", [...materials]);
   }
 
   setMaterials() {
