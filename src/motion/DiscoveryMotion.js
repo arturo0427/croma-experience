@@ -1,13 +1,8 @@
-import * as THREE from "three";
-
 export default class DiscoveryMotion {
-  constructor({ timeline, stage, product, camera }) {
+  constructor({ timeline, stage, product }) {
     this.timeline = timeline;
     this.stage = stage;
     this.product = product;
-    this.camera = camera;
-
-    this.lensPosition = new THREE.Vector3();
 
     this.setElements();
     this.setTimeline();
@@ -87,6 +82,7 @@ export default class DiscoveryMotion {
         },
         "discoveryStart+=2",
       )
+      .addLabel("sceneCovered", ">")
 
       // 06. Profundidad de la fotografía
       .to(
@@ -143,9 +139,5 @@ export default class DiscoveryMotion {
     this.timeline.addLabel("viewfinderReady");
 
     this.timeline.to({}, { duration: 1.8 });
-  }
-
-  getLensPosition() {
-    return this.product.lensAnchor.getWorldPosition(this.lensPosition);
   }
 }

@@ -35,10 +35,6 @@ export default class World extends EventEmitter {
     this.trigger("ready");
   }
 
-  update() {
-    this.product?.update();
-  }
-
   destroy() {
     this.resources.off("ready", this.handleReady);
 

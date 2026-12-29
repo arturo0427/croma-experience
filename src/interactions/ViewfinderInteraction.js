@@ -4,9 +4,12 @@ import { applyPhotoTreatment } from "./utils/applyPhotoTreatment.js";
 import { createPhotoExport } from "./utils/exportPhoto.js";
 
 export default class ViewfinderInteraction {
-  constructor({ stage }) {
+  constructor({ stage, onPhotoChange }) {
+    this.onPhotoChange = onPhotoChange;
     this.element = stage.querySelector(".viewfinder");
     this.frame = this.element.querySelector(".viewfinder__frame");
+    this.positionStatus = this.element.querySelector("#viewfinder-position");
+    this.focusReturn = document.querySelector(".site-header__brand");
 
     this.position = {
       x: 0.5,
@@ -30,6 +33,7 @@ export default class ViewfinderInteraction {
 
     this.active = false;
     this.drag = null;
+    this.focusTimeout = null;
 
     this.controller = new AbortController();
 
@@ -54,6 +58,9 @@ export default class ViewfinderInteraction {
     );
 
     this.captureState = "framing";
+    this.captureOwnsFocus = false;
+    this.captureDetails = null;
+    this.suppressClick = false;
 
     this.captureMotion = new CaptureMotion({
       element: this.element,
@@ -64,14 +71,33 @@ export default class ViewfinderInteraction {
 
     this.treatmentButtons = this.element.querySelectorAll("[data-treatment]");
 
-    this.setEvents();
-    this.render();
+    try {
+      this.setEvents();
+      this.render();
+    } catch (error) {
+      this.controller.abort();
+      throw error;
+    }
   }
 
   setEvents() {
     const options = {
       signal: this.controller.signal,
     };
+
+    this.element.addEventListener("pointerdown", () => {
+      this.suppressClick = false;
+    }, options);
+    this.element.addEventListener("click", (event) => this.placeFrame(event), options);
+    this.element.addEventListener("focusout", (event) => {
+      if (!this.element.contains(event.relatedTarget)) this.captureOwnsFocus = false;
+    }, options);
+    document.addEventListener("pointerdown", (event) => {
+      if (!this.element.contains(event.target)) this.captureOwnsFocus = false;
+    }, options);
+    window.addEventListener("blur", () => {
+      this.captureOwnsFocus = false;
+    }, options);
 
     this.frame.addEventListener(
       "pointerdown",
@@ -125,7 +151,7 @@ export default class ViewfinderInteraction {
       options,
     );
 
-    this.captureButton.addEventListener("click", () => this.capture(), options);
+    this.captureButton.addEventListener("click", (event) => this.capture(event), options);
 
     this.retakeButton.addEventListener("click", () => this.retake(), options);
 
@@ -144,7 +170,7 @@ export default class ViewfinderInteraction {
     );
   }
 
-  capture() {
+  capture(event) {
     if (!this.active) return;
     if (this.captureState !== "framing") return;
 
@@ -170,9 +196,22 @@ export default class ViewfinderInteraction {
 
       this.treatment = "original";
 
+      this.captureDetails = {
+        ratio: this.ratio,
+        zoom: this.zoom,
+        position: { ...this.position },
+      };
+      this.describePhoto();
+
       this.renderTreatmentButtons();
 
       this.captureState = "capturing";
+
+      // Park focus outside the controls before making them inert. If the user
+      // leaves during the shutter animation, completion must not take it back.
+      this.captureOwnsFocus = this.element.contains(document.activeElement) ||
+        event?.currentTarget === this.captureButton;
+      if (this.captureOwnsFocus) this.element.focus({ preventScroll: true });
 
       this.frame.inert = true;
       this.controls.inert = true;
@@ -186,11 +225,15 @@ export default class ViewfinderInteraction {
           if (!this.active) return;
 
           this.captureState = "revealed";
+          this.onPhotoChange?.(this.preview);
           this.result.inert = false;
 
-          this.retakeButton.focus({
-            preventScroll: true,
-          });
+          const bounds = this.element.getBoundingClientRect();
+          const visible = bounds.top < window.innerHeight && bounds.top + bounds.height > 0;
+          if (this.captureOwnsFocus && document.activeElement === this.element && visible) {
+            this.result.focus({ preventScroll: true });
+          }
+          this.captureOwnsFocus = false;
         },
       });
     } catch (error) {
@@ -205,15 +248,36 @@ export default class ViewfinderInteraction {
   startDrag(event) {
     if (!this.active || this.drag || event.button !== 0) return;
 
+    this.clearFocus();
+
     this.drag = {
       pointerId: event.pointerId,
       startX: event.clientX,
       startY: event.clientY,
       initialX: this.position.x,
       initialY: this.position.y,
+      moved: false,
     };
 
     this.frame.setPointerCapture(event.pointerId);
+  }
+
+  confirmFocus() {
+    this.clearFocus();
+
+    this.frame.classList.add("is-focus-locked");
+
+    this.focusTimeout = window.setTimeout(() => {
+      this.clearFocus();
+    }, 500);
+  }
+
+  clearFocus() {
+    window.clearTimeout(this.focusTimeout);
+
+    this.focusTimeout = null;
+
+    this.frame.classList.remove("is-focus-locked");
   }
 
   moveDrag(event) {
@@ -228,6 +292,8 @@ export default class ViewfinderInteraction {
     const deltaX = event.clientX - this.drag.startX;
     const deltaY = event.clientY - this.drag.startY;
 
+    this.drag.moved ||= deltaX !== 0 || deltaY !== 0;
+
     this.setPosition(
       this.drag.initialX + deltaX / Math.max(availableWidth, 1),
       this.drag.initialY + deltaY / Math.max(availableHeight, 1),
@@ -239,7 +305,14 @@ export default class ViewfinderInteraction {
       return;
     }
 
+    const moved = this.drag.moved;
     this.stopDrag();
+    this.suppressClick = moved;
+    this.describePosition();
+
+    if (event.type === "pointerup") {
+      this.confirmFocus();
+    }
   }
 
   stopDrag() {
@@ -252,6 +325,51 @@ export default class ViewfinderInteraction {
     if (this.frame.hasPointerCapture(pointerId)) {
       this.frame.releasePointerCapture(pointerId);
     }
+  }
+
+  placeFrame(event) {
+    if (!this.active || this.captureState !== "framing") return;
+    if (this.suppressClick) {
+      this.suppressClick = false;
+      return;
+    }
+    if (event.detail === 0) return;
+    if (event.target.closest("button, input, label, output, .viewfinder__result")) return;
+
+    const bounds = this.element.getBoundingClientRect();
+    this.setPosition(
+      (event.clientX - bounds.left - this.frame.offsetWidth / 2) /
+        Math.max(bounds.width - this.frame.offsetWidth, 1),
+      (event.clientY - bounds.top - this.frame.offsetHeight / 2) /
+        Math.max(bounds.height - this.frame.offsetHeight, 1),
+    );
+    this.confirmFocus();
+  }
+
+  describePosition() {
+    const x = Math.round(this.position.x * 100);
+    const y = Math.round(this.position.y * 100);
+    const horizontal = x === 0 ? "borde izquierdo" : x === 100 ? "borde derecho" : `${x} %`;
+    const vertical = y === 0 ? "borde superior" : y === 100 ? "borde inferior" : `${y} %`;
+    const description = `Posición horizontal: ${horizontal}. Posición vertical: ${vertical}.`;
+    if (this.positionStatus.textContent !== description) {
+      this.positionStatus.textContent = description;
+    }
+  }
+
+  describePhoto() {
+    if (!this.captureDetails) return;
+    const { ratio, zoom, position } = this.captureDetails;
+    const treatment = [...this.treatmentButtons].find(
+      (button) => button.dataset.treatment === this.treatment,
+    ).textContent.trim();
+    this.preview.setAttribute("aria-label",
+      `Recorte de la fotografía original: ${this.image.alt} ` +
+      "Los elementos de la escena original pueden quedar fuera del encuadre. " +
+      `Formato ${ratio}. Posición horizontal ${Math.round(position.x * 100)} %, ` +
+      `vertical ${Math.round(position.y * 100)} % dentro del recorrido disponible. ` +
+      `Acercamiento ${zoom.toFixed(1)} aumentos. Tratamiento: ${treatment}.`,
+    );
   }
 
   handleKeyboard(event) {
@@ -320,6 +438,9 @@ export default class ViewfinderInteraction {
 
     this.treatment = treatment;
 
+    this.describePhoto();
+    this.onPhotoChange?.(this.preview);
+
     this.renderTreatmentButtons();
   }
 
@@ -351,12 +472,22 @@ export default class ViewfinderInteraction {
     this.zoomInput.value = this.zoom;
 
     this.zoomOutput.value = `${this.zoom.toFixed(1)}x`;
+    this.zoomInput.setAttribute("aria-valuetext", `${this.zoom.toFixed(1)} aumentos`);
+
+    // Do not mutate the live description for every pointermove.
+    if (!this.drag) this.describePosition();
   }
 
-  setActive(active) {
+  setActive(active, { restoreFocus = true, resetCapture = true } = {}) {
     if (this.active === active) return;
 
     this.active = active;
+
+    if (!active && restoreFocus && this.element.contains(document.activeElement)) {
+      // Leaving the visor can be caused by pointer scrolling. Keep focus safe
+      // without revealing the keyboard-only entry link again.
+      this.focusReturn.focus({ preventScroll: true });
+    }
 
     this.element.inert = !active;
 
@@ -364,7 +495,8 @@ export default class ViewfinderInteraction {
 
     if (!active) {
       this.stopDrag();
-      this.resetCapture();
+      this.clearFocus();
+      if (resetCapture) this.resetCapture();
     }
   }
 
@@ -384,11 +516,18 @@ export default class ViewfinderInteraction {
 
     this.captureState = "framing";
 
-    this.result.hidden = true;
-    this.result.inert = true;
-
     this.frame.inert = false;
     this.controls.inert = false;
+
+    if (this.active && (this.result.contains(document.activeElement) ||
+      (this.captureOwnsFocus && document.activeElement === this.element))) {
+      this.frame.focus({ preventScroll: true });
+    }
+
+    this.result.hidden = true;
+    this.result.inert = true;
+    this.captureOwnsFocus = false;
+    this.captureDetails = null;
 
     this.originalPhoto = null;
     this.treatment = "original";
@@ -449,7 +588,10 @@ export default class ViewfinderInteraction {
   }
 
   destroy() {
-    this.setActive(false);
     this.controller.abort();
+    this.setActive(false, { restoreFocus: false });
+    this.resetCapture();
+    this.stopDrag();
+    this.clearFocus();
   }
 }

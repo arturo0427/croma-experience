@@ -26,23 +26,114 @@
   pointer-events: none;
 }
 
-/* .experience-stage::after {
-  content: "";
+/* Mobile dynamic viewport */
 
-  position: absolute;
-  top: var(--iris-y);
-  left: var(--iris-x);
+@media (hover: none) and (pointer: coarse) {
+  .experience-stage {
+    min-height: 100dvh;
+  }
 
-  z-index: 5;
+  .experience-stage > main {
+    height: 100dvh;
+  }
 
-  width: calc(var(--lens-radius) * 2);
-  height: calc(var(--lens-radius) * 2);
+  .experience-stage__color,
+  .discovery {
+    height: 100dvh;
+  }
+}
 
-  box-sizing: border-box;
-  border: 2px solid red;
-  border-radius: 50%;
+/* The reduced-motion presentation uses the same chapters and interaction DOM,
+   in normal document flow, without a pinned or scrubbed camera sequence. */
+.experience-stage.is-reduced-motion {
+  overflow: visible;
+}
 
-  transform: translate(-50%, -50%);
+.experience-stage.is-reduced-motion > main {
+  height: auto;
+}
 
-  pointer-events: none;
-} */
+.is-reduced-motion .webgl,
+.is-reduced-motion .experience-stage__color,
+.is-reduced-motion .hero__scroll {
+  display: none;
+}
+
+.is-reduced-motion .hero {
+  display: grid;
+  align-content: center;
+  gap: 1.5rem;
+  padding: 7rem var(--page-padding) 4rem;
+}
+
+.is-reduced-motion .hero__word,
+.is-reduced-motion .hero__reveal,
+.is-reduced-motion .hero__statement {
+  position: static;
+  width: auto;
+}
+
+.is-reduced-motion .hero__word,
+.is-reduced-motion .hero__reveal {
+  font-size: clamp(3rem, 12vw, 10rem);
+}
+
+.is-reduced-motion .hero__reveal,
+.is-reduced-motion .focus,
+.is-reduced-motion .discovery,
+.is-reduced-motion .discovery__title,
+.is-reduced-motion .viewfinder {
+  opacity: 1;
+  visibility: visible;
+}
+
+.is-reduced-motion .focus {
+  position: relative;
+  padding: 5rem var(--page-padding);
+  background: var(--color-focus);
+}
+
+.is-reduced-motion .focus__heading,
+.is-reduced-motion .focus__description {
+  position: static;
+}
+
+.is-reduced-motion .focus__description {
+  margin-top: 2rem;
+}
+
+.is-reduced-motion .discovery {
+  --viewfinder-height: max(42rem, 100svh);
+  position: relative;
+  height: auto;
+  clip-path: none;
+}
+
+.is-reduced-motion .discovery__content {
+  position: relative;
+  padding: 4rem var(--page-padding);
+  background: var(--color-ink);
+}
+
+.is-reduced-motion .discovery__image {
+  top: auto;
+  bottom: 0;
+  height: var(--viewfinder-height);
+  transform: none;
+}
+
+.is-reduced-motion .viewfinder {
+  position: relative;
+  height: var(--viewfinder-height);
+}
+
+.is-reduced-motion .viewfinder__result {
+  overflow-y: auto;
+  align-content: safe center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header {
+    position: relative;
+  }
+}

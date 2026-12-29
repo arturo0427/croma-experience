@@ -9,14 +9,37 @@ import sources from "./sources.js";
 import Debug from "./Utils/Debug.js";
 import ExperienceMotion from "../motion/ExperienceMotion.js";
 import LoadingScreen from "../ui/LoadingScreen.js";
-import { ScrollTrigger } from "../motion/gsap.js";
+import { gsap, ScrollTrigger } from "../motion/gsap.js";
 import IntroMotion from "../motion/IntroMotion.js";
 import PerformanceMonitor from "./Utils/PerformanceMonitor.js";
 
 export default class Experience {
   constructor({ canvas }) {
     this.canvas = canvas;
+    this.disposed = false;
+    this.destroyed = false;
 
+    try {
+      this.loadingScreen = new LoadingScreen({
+        onError: () => {
+          this.dispose();
+          ScrollTrigger.disable();
+          gsap.ticker.sleep();
+        },
+      });
+
+      this.initialize();
+    } catch (error) {
+      if (this.loadingScreen) {
+        this.loadingScreen.showError(error);
+      } else {
+        this.dispose();
+        throw error;
+      }
+    }
+  }
+
+  initialize() {
     // Utils
     this.sizes = new Sizes();
     this.time = new Time();
@@ -65,12 +88,8 @@ export default class Experience {
 
     this.time.on("tick", this.handleUpdate);
 
-    this.loadingScreen = new LoadingScreen();
-
     this.loadingPreparation = this.loadingScreen.prepare().catch((error) => {
-      console.error("Resource preparation failed:", error);
-
-      this.loadingScreen.showError();
+      this.loadingScreen.showError(error);
 
       return false;
     });
@@ -96,13 +115,19 @@ export default class Experience {
   }
 
   handleUpdate() {
-    this.camera.update();
-    this.world.update();
+    try {
+      const isSceneVisible = this.motion?.update() ?? true;
 
-    this.motion?.update();
+      if (isSceneVisible) {
+        this.renderer.update();
+      }
 
-    this.renderer.update();
-    this.performanceMonitor?.update();
+      this.performanceMonitor?.update();
+    } catch (error) {
+      if (this.loadingScreen.state === "ready") throw error;
+
+      this.loadingScreen.showError(error);
+    }
   }
 
   async handleWorldReady() {
@@ -138,40 +163,44 @@ export default class Experience {
         },
       );
     } catch (error) {
-      console.error("Experience initialization failed:", error);
-
-      this.loadingScreen.showError();
+      this.loadingScreen.showError(error);
     }
   }
 
-  handleResourcesError() {
-    this.loadingScreen.showError();
+  handleResourcesError(errors) {
+    this.loadingScreen.showError(errors);
+  }
+
+  dispose() {
+    if (this.disposed) return;
+    this.disposed = true;
+
+    for (const component of [
+      this.time,
+      this.sizes,
+      this.motion,
+      this.world,
+      this.resources,
+      this.performanceMonitor,
+      this.camera,
+      this.renderer,
+      this.debug,
+    ]) {
+      try {
+        component?.destroy();
+      } catch (error) {
+        console.error("Experience cleanup failed:", error);
+      }
+    }
+
+    this.scene?.clear();
   }
 
   destroy() {
-    this.sizes.off("resize", this.handleResize);
+    if (this.destroyed) return;
+    this.destroyed = true;
 
-    this.time.off("tick", this.handleUpdate);
-
-    this.world.off("ready", this.handleWorldReady);
-
-    this.resources.off("error", this.handleResourcesError);
-
-    this.resources.off("progress", this.handleResourcesProgress);
-
+    this.dispose();
     this.loadingScreen?.destroy();
-
-    this.motion?.destroy();
-
-    this.world.destroy();
-    this.resources.destroy();
-    this.performanceMonitor?.destroy();
-
-    this.camera.destroy();
-    this.renderer.destroy();
-    this.debug.destroy();
-
-    this.sizes.destroy();
-    this.time.destroy();
   }
 }

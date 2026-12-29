@@ -11,6 +11,7 @@ export default class Time extends EventEmitter {
     this.delta = 16;
 
     this.animationFrameId = null;
+    this.running = true;
 
     this.tick = this.tick.bind(this);
 
@@ -26,10 +27,15 @@ export default class Time extends EventEmitter {
 
     this.trigger("tick");
 
-    this.animationFrameId = window.requestAnimationFrame(this.tick);
+    // A tick listener can destroy the experience after a startup failure.
+    if (this.running) {
+      this.animationFrameId = window.requestAnimationFrame(this.tick);
+    }
   }
 
   destroy() {
+    this.running = false;
+
     if (this.animationFrameId) {
       window.cancelAnimationFrame(this.animationFrameId);
     }

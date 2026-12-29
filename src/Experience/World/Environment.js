@@ -6,24 +6,80 @@ export default class Environment {
   constructor({ scene, renderer }) {
     this.scene = scene;
     this.renderer = renderer;
+    this.environmentTarget = null;
+    this.destroyed = false;
 
-    this.setEnvironmentMap();
-    this.setLights();
+    this.disposeEnvironmentMap = this.disposeEnvironmentMap.bind(this);
+    this.handleContextRestore = this.handleContextRestore.bind(this);
+
+    try {
+      this.setEnvironmentMap();
+      this.scene.environmentIntensity = 0.8;
+      this.setLights();
+
+      // Release the old target before Three.js replaces its context caches.
+      this.renderer.canvas.addEventListener(
+        "webglcontextlost",
+        this.disposeEnvironmentMap,
+      );
+
+      // Three.js registers its internal restoration listener first.
+      this.renderer.canvas.addEventListener(
+        "webglcontextrestored",
+        this.handleContextRestore,
+      );
+    } catch (error) {
+      this.destroy();
+      throw error;
+    }
   }
 
   setEnvironmentMap() {
-    const pmremGenerator = new THREE.PMREMGenerator(this.renderer.instance);
+    if (this.destroyed) return;
 
-    const roomEnvironment = new RoomEnvironment();
+    let pmremGenerator;
+    let roomEnvironment;
 
-    this.environmentMap = pmremGenerator.fromScene(roomEnvironment).texture;
+    try {
+      pmremGenerator = new THREE.PMREMGenerator(this.renderer.instance);
+      roomEnvironment = new RoomEnvironment();
 
-    this.scene.environment = this.environmentMap;
+      const environmentTarget = pmremGenerator.fromScene(roomEnvironment);
+      const previousTarget = this.environmentTarget;
 
-    this.scene.environmentIntensity = 0.8;
+      this.environmentTarget = environmentTarget;
+      this.scene.environment = environmentTarget.texture;
 
-    roomEnvironment.dispose();
-    pmremGenerator.dispose();
+      previousTarget?.dispose();
+    } finally {
+      try {
+        roomEnvironment?.dispose();
+      } finally {
+        pmremGenerator?.dispose();
+      }
+    }
+  }
+
+  handleContextRestore() {
+    try {
+      this.setEnvironmentMap();
+    } catch (error) {
+      console.error("Environment restoration failed:", error);
+    }
+  }
+
+  disposeEnvironmentMap() {
+    const environmentTarget = this.environmentTarget;
+    this.environmentTarget = null;
+
+    if (
+      environmentTarget &&
+      this.scene.environment === environmentTarget.texture
+    ) {
+      this.scene.environment = null;
+    }
+
+    environmentTarget?.dispose();
   }
 
   setLights() {
@@ -35,8 +91,21 @@ export default class Environment {
   }
 
   destroy() {
+    if (this.destroyed) return;
+    this.destroyed = true;
+
+    this.renderer.canvas.removeEventListener(
+      "webglcontextlost",
+      this.disposeEnvironmentMap,
+    );
+
+    this.renderer.canvas.removeEventListener(
+      "webglcontextrestored",
+      this.handleContextRestore,
+    );
+
     this.scene.remove(this.directionalLight);
 
-    this.environmentMap.dispose();
+    this.disposeEnvironmentMap();
   }
 }

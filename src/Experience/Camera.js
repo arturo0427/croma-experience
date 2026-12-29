@@ -45,7 +45,5 @@ export default class Camera {
     this.instance.updateProjectionMatrix();
   }
 
-  update() {}
-
   destroy() {}
 }

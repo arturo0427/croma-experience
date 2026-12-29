@@ -22,6 +22,7 @@ export default class FocusMotion {
   setElements() {
     this.reveal = this.stage.querySelector(".hero__reveal");
     this.color = this.stage.querySelector(".experience-stage__color");
+    this.light = this.stage.querySelector(".experience-stage__light");
     this.focus = this.stage.querySelector(".focus");
     this.heading = this.stage.querySelector(".focus__heading");
     this.header = document.querySelector(".site-header");
@@ -46,6 +47,20 @@ export default class FocusMotion {
           ease: "power2.inOut",
         },
         "focusStart+=0.2",
+      )
+      .fromTo(
+        this.light,
+        {
+          xPercent: -35,
+          yPercent: 8,
+        },
+        {
+          xPercent: 20,
+          yPercent: -5,
+          duration: 0.7,
+          ease: "power1.inOut",
+        },
+        "focusStart+=0.6",
       )
       .to(
         this.product.group.position,

@@ -14,3 +14,6 @@
 @import "./sections/viewfinder.css";
 @import "./sections/capture.css";
 @import "./sections/closing.css";
+
+@import "./effects/lighting.css";
+

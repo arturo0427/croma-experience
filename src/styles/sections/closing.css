@@ -1,3 +1,7 @@
+/* ======================================================
+   CLOSING
+====================================================== */
+
 .closing {
   display: grid;
   grid-template-rows: 1fr auto;
@@ -10,7 +14,9 @@
   color: var(--color-paper);
 }
 
-/* Composition */
+/* ======================================================
+   COMPOSITION
+====================================================== */
 
 .closing__composition {
   display: grid;
@@ -25,6 +31,10 @@
 .closing__content {
   min-width: 0;
 }
+
+/* ======================================================
+   TYPOGRAPHY
+====================================================== */
 
 .closing__title {
   font-family: var(--font-display);
@@ -58,29 +68,100 @@
   line-height: 1.5;
 }
 
-/* Photograph */
+/* ======================================================
+   PHOTOGRAPH
+====================================================== */
 
 .closing__photograph {
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  --photo-lift: 0px;
+
+  position: relative;
+
   justify-self: end;
 
   width: min(100%, 25rem);
+  min-width: 0;
 
   margin: 0;
+  padding: 0;
+
+  perspective: 1200px;
+}
+
+/* ======================================================
+   PHOTOGRAPH SURFACE
+====================================================== */
+
+.closing__photograph img,
+.closing__capture {
+  box-sizing: border-box;
+
   padding: clamp(0.5rem, 1vw, 1rem);
+  padding-bottom: clamp(1.5rem, 3vw, 3rem);
 
   background: var(--color-paper);
+
+  box-shadow:
+    0 4px 8px rgb(0 0 0 / 8%),
+    0 18px 35px rgb(0 0 0 / 14%),
+    0 40px 70px rgb(0 0 0 / 12%);
+
+  transform: rotateX(var(--tilt-x)) rotateY(var(--tilt-y))
+    translateZ(var(--photo-lift));
+
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+
+  user-select: none;
+  pointer-events: none;
 }
+
+/* ======================================================
+   DEFAULT PHOTOGRAPH
+====================================================== */
 
 .closing__photograph img {
   display: block;
 
   width: 100%;
+  height: auto;
+
   aspect-ratio: 4 / 5;
 
   object-fit: cover;
 }
 
-/* Footer */
+/* ======================================================
+   PERSONALIZED PHOTOGRAPH
+====================================================== */
+
+.closing__photograph.has-capture img {
+  visibility: hidden;
+}
+
+.closing__capture {
+  position: absolute;
+  inset: 0;
+
+  margin: auto;
+
+  width: auto;
+  height: auto;
+
+  max-width: 100%;
+  max-height: 100%;
+
+  object-fit: contain;
+}
+
+.closing__capture[hidden] {
+  display: none;
+}
+
+/* ======================================================
+   FOOTER
+====================================================== */
 
 .closing__footer {
   padding-top: 1.5rem;
@@ -108,7 +189,9 @@
   outline-offset: 6px;
 }
 
-/* Mobile */
+/* ======================================================
+   MOBILE
+====================================================== */
 
 @media (max-width: 768px) {
   .closing {
@@ -127,5 +210,17 @@
 
   .closing__photograph {
     width: min(75%, 20rem);
+  }
+}
+
+/* ======================================================
+   REDUCED MOTION
+====================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .closing__photograph img,
+  .closing__capture {
+    transform: none;
+    transition: none;
   }
 }

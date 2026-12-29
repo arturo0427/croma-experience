@@ -23,8 +23,6 @@ export default class Product {
 
     this.setLensAnchor();
 
-    this.setMaterials();
-
     this.group.position.set(-0.2, 0.36, 0);
 
     this.group.rotation.set(0.52, -0.7, 0);
@@ -32,78 +30,6 @@ export default class Product {
     this.group.scale.setScalar(1.62);
 
     this.scene.add(this.group);
-
-    this.inspectModel();
-  }
-
-  inspectModel() {
-    const box = new THREE.Box3().setFromObject(this.model);
-
-    const size = new THREE.Vector3();
-
-    const center = new THREE.Vector3();
-
-    box.getSize(size);
-    box.getCenter(center);
-
-    let meshCount = 0;
-    let triangleCount = 0;
-
-    const materials = new Set();
-
-    this.model.traverse((child) => {
-      if (!child.isMesh) return;
-
-      meshCount += 1;
-
-      const geometry = child.geometry;
-
-      if (geometry.index) {
-        triangleCount += geometry.index.count / 3;
-      } else if (geometry.attributes.position) {
-        triangleCount += geometry.attributes.position.count / 3;
-      }
-
-      const materialList = Array.isArray(child.material)
-        ? child.material
-        : [child.material];
-
-      materialList.forEach((material) => {
-        if (material) {
-          materials.add(material.name || material.type);
-        }
-      });
-    });
-  }
-
-  setMaterials() {
-    this.materials = {};
-
-    this.model.traverse((child) => {
-      if (!child.isMesh) return;
-
-      const material = child.material.clone();
-
-      child.material = material;
-
-      if (material.name === "soft") {
-        this.materials.soft = material;
-      }
-
-      if (material.name === "material") {
-        this.materials.main = material;
-      }
-    });
-  }
-
-  setVariant(name) {
-    const variant = this.variants[name];
-
-    if (!variant) return;
-
-    this.materials.main?.color.set(variant.main);
-
-    this.materials.soft?.color.set(variant.soft);
   }
 
   setLensAnchor() {
@@ -181,9 +107,16 @@ export default class Product {
     this.model.updateMatrixWorld(true);
   }
 
-  update() {}
-
   destroy() {
-    this.scene.remove(this.group);
+    this.group?.removeFromParent();
+    this.lensAnchor?.removeFromParent();
+    this.group?.clear();
+
+    // Resources owns and disposes the GLTF; Product only borrows it.
+    this.resource = null;
+    this.resources = null;
+    this.model = null;
+    this.lensAnchor = null;
+    this.group = null;
   }
 }

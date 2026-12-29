@@ -19,9 +19,7 @@ export default class Renderer {
 
     this.instance.setClearColor(0x000000, 0);
 
-    this.instance.setSize(this.sizes.width, this.sizes.height);
-
-    this.instance.setPixelRatio(this.sizes.pixelRatio);
+    this.resize();
 
     this.instance.toneMapping = THREE.ACESFilmicToneMapping;
 
@@ -29,9 +27,12 @@ export default class Renderer {
   }
 
   resize() {
-    this.instance.setSize(this.sizes.width, this.sizes.height);
+    const { width, height, pixelRatio } = this.sizes;
 
-    this.instance.setPixelRatio(this.sizes.pixelRatio);
+    this.instance.setDrawingBufferSize(width, height, pixelRatio);
+
+    this.canvas.style.width = `${width}px`;
+    this.canvas.style.height = `${height}px`;
   }
 
   update() {

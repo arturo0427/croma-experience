@@ -6,6 +6,118 @@
     <link rel="stylesheet" href="src/styles/main.css" />
     <script>
       document.documentElement.classList.add("is-loading");
+
+      window.cromaLoading = (() => {
+        const blockedElements = new Map();
+        let finished = false;
+
+        const retry = () => window.location.reload();
+
+        const stopWatching = () => {
+          window.clearTimeout(timeout);
+          window.removeEventListener("error", handleError, true);
+          window.removeEventListener("unhandledrejection", handleError);
+        };
+
+        const renderError = () => {
+          const loader = document.querySelector(".loading-screen");
+          if (!loader) return;
+
+          loader.classList.add("is-error");
+          loader.querySelector(".loading-screen__status").textContent =
+            "Algo quedó fuera de foco. No pudimos preparar la experiencia.";
+
+          const button = loader.querySelector(".loading-screen__retry");
+          button.hidden = false;
+          button.focus({ preventScroll: true });
+        };
+
+        const loading = {
+          failed: false,
+          onError: null,
+
+          lock() {
+            const loader = document.querySelector(".loading-screen");
+
+            for (const element of document.body.children) {
+              if (element === loader || element.matches("script, style, link")) {
+                continue;
+              }
+
+              if (!blockedElements.has(element)) {
+                blockedElements.set(element, element.inert);
+                element.inert = true;
+              }
+            }
+
+            loader
+              .querySelector(".loading-screen__retry")
+              .addEventListener("click", retry);
+
+            if (this.failed) renderError();
+          },
+
+          showError(error) {
+            if (this.failed || finished) return;
+
+            this.failed = true;
+            stopWatching();
+            console.error("Experience startup failed:", error);
+
+            try {
+              this.onError?.();
+            } catch (cleanupError) {
+              console.error("Startup cleanup failed:", cleanupError);
+            } finally {
+              this.onError = null;
+              renderError();
+            }
+          },
+
+          stopTimeout() {
+            window.clearTimeout(timeout);
+          },
+
+          unlock() {
+            finished = true;
+            stopWatching();
+            this.onError = null;
+
+            document
+              .querySelector(".loading-screen__retry")
+              .removeEventListener("click", retry);
+
+            for (const [element, inert] of blockedElements) {
+              element.inert = inert;
+            }
+
+            blockedElements.clear();
+            document.documentElement.classList.remove("is-loading");
+          },
+        };
+
+        function handleError(event) {
+          if (
+            event.type === "unhandledrejection" ||
+            event.target === window ||
+            event.target?.matches?.('script[type="module"]')
+          ) {
+            loading.showError(
+              event.error || event.reason ||
+                new Error("No se pudo cargar el módulo de entrada."),
+            );
+          }
+        }
+
+        const timeout = window.setTimeout(() => {
+          loading.showError(new Error("Se agotó el tiempo de carga."));
+        }, 60000);
+
+        window.addEventListener("error", handleError, true);
+        window.addEventListener("unhandledrejection", handleError);
+
+        return loading;
+      })();
     </script>
 
     <title>CROMA — Escucha en color</title>
@@ -78,6 +190,8 @@
       <p class="loading-screen__percentage" aria-hidden="true">00%</p>
     </div>
 
+    <a class="skip-to-viewfinder" href="#visor">Ir al visor fotográfico</a>
+
     <header class="site-header">
       <a class="site-header__brand" href="/"> CROMA </a>
 
@@ -86,7 +200,9 @@
 
     <div class="experience-stage">
       <main>
-        <div class="experience-stage__color" aria-hidden="true"></div>
+        <div class="experience-stage__color" aria-hidden="true">
+          <div class="experience-stage__light"></div>
+        </div>
 
         <section class="hero">
           <h1 class="sr-only">No mires. Revela.</h1>
@@ -113,7 +229,7 @@
           <img
             class="discovery__image"
             src="/images/discovery.webp"
-            alt="Escena urbana fotografiada bajo la luz del sol"
+            alt="Una persona camina junto a una fachada de paneles claros y grandes cristales oscuros, con luz del sol y sombras sobre la acera."
           />
 
           <div class="discovery__content">
@@ -123,17 +239,31 @@
             </h2>
           </div>
 
-          <div class="viewfinder" inert>
+          <div
+            id="visor"
+            class="viewfinder"
+            role="region"
+            aria-label="Visor fotográfico"
+            tabindex="-1"
+            inert
+          >
             <div
               class="viewfinder__frame"
               role="group"
               tabindex="0"
               aria-label="Encuadre fotográfico"
-              aria-describedby="viewfinder-instructions"
+              aria-describedby="viewfinder-instructions viewfinder-limits viewfinder-position"
             >
               <div class="viewfinder__grid" aria-hidden="true"></div>
 
               <div class="viewfinder__crosshair" aria-hidden="true"></div>
+
+              <div class="viewfinder__autofocus" aria-hidden="true">
+                <span></span>
+                <span></span>
+                <span></span>
+                <span></span>
+              </div>
 
               <span class="viewfinder__corner viewfinder__corner--tl"></span>
               <span class="viewfinder__corner viewfinder__corner--tr"></span>
@@ -147,8 +277,13 @@
               <h2 class="viewfinder__title">Encuentra tu mirada.</h2>
 
               <p id="viewfinder-instructions">
-                Arrastra el encuadre o utiliza las flechas del teclado.
+                Toca la foto, arrastra el encuadre o usa las flechas del teclado.
               </p>
+              <p id="viewfinder-limits" class="sr-only">
+                La posición va del 0 % en los bordes izquierdo y superior al
+                100 % en los bordes derecho e inferior.
+              </p>
+              <p id="viewfinder-position" class="sr-only" role="status" aria-atomic="true"></p>
             </div>
 
             <div class="viewfinder__controls">
@@ -173,7 +308,7 @@
               <div class="viewfinder__zoom">
                 <label for="viewfinder-zoom"> Acercamiento </label>
 
-                <output for="viewfinder-zoom">1.0x</output>
+                <output for="viewfinder-zoom" aria-hidden="true">1.0x</output>
 
                 <input
                   id="viewfinder-zoom"
@@ -194,7 +329,14 @@
               <p class="viewfinder__status" role="status"></p>
             </div>
 
-            <div class="viewfinder__result" hidden inert>
+            <div
+              class="viewfinder__result"
+              role="region"
+              aria-labelledby="capture-title"
+              tabindex="-1"
+              hidden
+              inert
+            >
               <span class="viewfinder__result-index"> 02 / La captura </span>
 
               <figure class="viewfinder__print">
@@ -210,7 +352,7 @@
                 </figcaption>
               </figure>
 
-              <h2 class="viewfinder__result-title">Así lo ves tú.</h2>
+              <h2 id="capture-title" class="viewfinder__result-title">Así lo ves tú.</h2>
 
               <div
                 class="viewfinder__treatments"
@@ -294,10 +436,17 @@
         <figure class="closing__photograph">
           <img
             src="/images/discovery.webp"
-            alt="Escena urbana bajo la luz del sol"
+            alt="Recorte de una fotografía cuya escena original muestra una persona caminando junto a una fachada de paneles claros y grandes cristales oscuros, bajo la luz del sol."
             loading="lazy"
             decoding="async"
           />
+
+          <canvas
+            class="closing__capture"
+            role="img"
+            aria-label="Tu fotografía personalizada"
+            hidden
+          ></canvas>
         </figure>
       </div>
 
@@ -309,6 +458,9 @@
       </div>
     </footer>
 
+    <script>
+      window.cromaLoading.lock();
+    </script>
     <script type="module" src="/src/main.js"></script>
   </body>
 </html>

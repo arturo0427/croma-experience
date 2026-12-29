@@ -100,12 +100,6 @@ html.is-loading {
   stroke-dasharray: 0.28 0.72;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .loading-screen__blades {
-    animation: none;
-  }
-}
-
 .loading-screen__progress-ring {
   fill: none;
   stroke: var(--color-reveal);
@@ -129,12 +123,6 @@ html.is-loading {
 
   line-height: 0.8;
   letter-spacing: -0.06em;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .loading-screen__progress-ring {
-    transition: none;
-  }
 }
 
 .loading-screen__retry {

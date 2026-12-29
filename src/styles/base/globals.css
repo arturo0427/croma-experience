@@ -29,3 +29,44 @@ body {
 
   border: 0;
 }
+
+.skip-to-viewfinder {
+  position: fixed;
+  bottom: calc(var(--page-padding) + env(safe-area-inset-bottom, 0px));
+  left: var(--page-padding);
+  right: var(--page-padding);
+  z-index: 101;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: fit-content;
+  max-width: calc(100% - 2 * var(--page-padding));
+  min-height: 2.75rem;
+  margin-inline: auto;
+  padding: 0.85rem 1.25rem;
+
+  border: 1px solid var(--color-ink);
+  border-radius: 100px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.05em;
+  text-align: center;
+
+  clip-path: inset(50%);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.skip-to-viewfinder:focus-visible {
+  clip-path: none;
+  opacity: 1;
+  pointer-events: auto;
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}

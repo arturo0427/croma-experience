@@ -95,4 +95,8 @@ export default class CaptureMotion {
     this.timeline?.revert();
     this.timeline = null;
   }
+
+  finish() {
+    this.timeline?.progress(1);
+  }
 }
